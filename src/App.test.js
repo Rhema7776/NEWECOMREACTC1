@@ -36,7 +36,7 @@ test('cart: add, change quantity, total, remove, persist', () => {
   r.unmount()
 })
 test('menu opens and closes via Navlocker props', () => {
-  go('/'); fireEvent.click(screen.getByRole('button', { name: /menu/i }))
+  go('/'); fireEvent.click(screen.getByRole('button', { name: /menu/i })); expect(screen.getByRole('navigation', { name: 'Menu' })).toBeInTheDocument()
   fireEvent.click(screen.getByText('All products'))
-  expect(screen.queryByLabelText('Menu')).toBeNull()
+  expect(screen.queryByRole('navigation', { name: 'Menu' })).toBeNull()
 })
