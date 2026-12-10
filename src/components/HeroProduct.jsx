@@ -1,37 +1,19 @@
-import React from "react";
-import { Carousel, CarouselItem } from "react-bootstrap";
-import {Image, Button} from "react-bootstrap";
-import {Link} from "react-router-dom";
+import { Link } from 'react-router-dom'
 
-export default function HeroProduct({ error, data, loading }) {
-  const bannerProduct = data.filter((product) => product.price >= 500);
-  console.log("banner", bannerProduct);
+export default function HeroProduct({ data }) {
+  const lead = data.find((p) => p.featured)
   return (
-    <>
-      <Carousel>
-        {bannerProduct.slice(0, 3).map((banner) => (
-          <Carousel.Item key={banner.id}>
-            <Image
-              className="d-block w-100"
-              src={banner.images[2]}
-              alt={banner.title}
-              style={{ height: "600px" }}
-            />
-            <Carousel.Caption>
-              <h1 className="display-3">{banner.title}</h1>
-              <Link to={`/products/${banner.id}`}>
-                <Button
-                  variant="dark"
-                  size="lg"
-                  className="border-none rounded-0"
-                >
-                    BUY NOW
-                </Button>
-              </Link>
-            </Carousel.Caption>
-          </Carousel.Item>
-        ))}
-      </Carousel>
-    </>
-  );
+    <section className='hero'>
+      <div className='hero__text'>
+        <p className='muted'>New season</p>
+        <h1>Considered pieces for everyday use.</h1>
+        <p className='hero__lede'>Clothing, sound and objects for the home, chosen to last.</p>
+        <div className='d-flex gap-3 flex-wrap'>
+          <Link to='/products' className='btn-solid'>Shop all products</Link>
+          {lead && <Link to={`/products/${lead.id}`} className='btn-line'>View {lead.title}</Link>}
+        </div>
+      </div>
+      {lead && <Link to={`/products/${lead.id}`} className='hero__img'><img src={lead.images[2]} alt={lead.title} /></Link>}
+    </section>
+  )
 }

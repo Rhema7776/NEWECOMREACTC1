@@ -1,88 +1,46 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 
 const Context = createContext();
+const KEY = 'updatedBag';
 
-let initialState = [];
-
-export const StateContext = ({ children }) => {
-  const [bagItems, setBagItems] = useState(initialState);
-  console.log("bagItems", bagItems);
-
-  useEffect(() => {
-    if (bagItems !== initialState) {
-        localStorage.setItem(`updatedBag`, JSON.stringify(bagItems))
-    }
-  }, [bagItems])
-
-  useEffect(() => {
-    const bagData = JSON.parse(localStorage.getItem('updatedBag'))
-    if (bagData) {
-        setBagItems(bagData)
-    }
-  }, [])
-  
-
-    const increaseBagQuantity = (id) => {
-    setBagItems((currItems) => {
-        if (currItems.find((item) => item.id === id) == null) {
-            return [...currItems, { id, quantity: 1 }];
-        } else {
-        return currItems.map((item) => {
-            if (item.id === id) {
-                return { ...item, quantity: item.quantity + 1 };
-            } else {
-                return item;
-            }
-        });
-        }
-    });
-    };
-
-    const decreaseBagQuantity = (id) => {
-        setBagItems((currItems) => {
-            if (currItems.find((item) => item.id === id)?.quantity === 1) {
-            return currItems.filter((item) => item.id !== id);
-            } else {
-                return currItems.map((item) => {
-                    if (item.id === id) {
-                        return { ...item, quantity: item.quantity - 1 };
-                    } else {
-                        return item;
-                    }
-                });
-            }
-        });
-    }
-
-    const getItemQuantity = (id) => {
-        return bagItems.find((item) => item.id === id)?.quantity || 0;
-    };
-
-    const bagQuantity = bagItems.reduce(
-        (quantity, item) => item.quantity + quantity,
-        0
-    );
-    const removeFromBag = (id) => {
-        setBagItems((currItems) => {
-        return currItems.filter((item) => item.id !== id);
-        });
-    };
-
-    return (
-        <Context.Provider
-        value={{
-            removeFromBag,
-            bagQuantity,
-            getItemQuantity,
-            decreaseBagQuantity,
-            increaseBagQuantity,
-            bagItems,
-        }}
-        >
-        {children}
-        </Context.Provider>
-    );
-    
+const loadBag = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
 };
 
-export const useStateContext = () => useContext(Context)
+export const StateContext = ({ children }) => {
+  // Read the saved bag before first render so a refresh never overwrites it.
+  const [bagItems, setBagItems] = useState(loadBag);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(bagItems)); } catch {}
+  }, [bagItems]);
+
+  const increaseBagQuantity = (id) =>
+    setBagItems((items) =>
+      items.some((i) => i.id === id)
+        ? items.map((i) => (i.id === id ? { ...i, quantity: i.quantity + 1 } : i))
+        : [...items, { id, quantity: 1 }]);
+
+  const decreaseBagQuantity = (id) =>
+    setBagItems((items) =>
+      items.find((i) => i.id === id)?.quantity === 1
+        ? items.filter((i) => i.id !== id)
+        : items.map((i) => (i.id === id ? { ...i, quantity: i.quantity - 1 } : i)));
+
+  const removeFromBag = (id) => setBagItems((items) => items.filter((i) => i.id !== id));
+  const getItemQuantity = (id) => bagItems.find((i) => i.id === id)?.quantity || 0;
+  const bagQuantity = bagItems.reduce((n, i) => n + i.quantity, 0);
+
+  return (
+    <Context.Provider value={{ removeFromBag, bagQuantity, getItemQuantity, decreaseBagQuantity, increaseBagQuantity, bagItems }}>
+      {children}
+    </Context.Provider>
+  );
+};
+
+export const useStateContext = () => useContext(Context);
