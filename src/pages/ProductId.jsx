@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import formatCurrency from '../utils/formatCurrency'
 import { useStateContext } from '../lib/ContextApi'
 import { getProduct, getRelated } from '../data/catalog'
+import ProductImage from '../components/ProductImage'
 import ProductContainer from '../components/ProductContainer'
 
 export default function ProductId() {
@@ -24,11 +25,11 @@ export default function ProductId() {
           <div className='pdp__thumbs'>
             {product.images.map((src, i) => (
               <button key={src} className={i === index ? 'thumb active' : 'thumb'} onClick={() => setIndex(i)} aria-label={`Show image ${i + 1}`}>
-                <img src={src} alt='' />
+                <ProductImage key={src} src={src} fallback={product.fallbacks[i]} />
               </button>
             ))}
           </div>
-          <img className='pdp__main' src={product.images[index]} alt={product.title} />
+          <ProductImage key={product.images[index]} className='pdp__main' src={product.images[index]} fallback={product.fallbacks[index]} alt={product.title} />
         </div>
         <div className='pdp__info'>
           <Link to={`/categories/${product.category.id}`} className='muted small'>{product.category.name}</Link>

@@ -1,6 +1,7 @@
 import { AiOutlineMinus, AiOutlinePlus } from 'react-icons/ai'
 import { Link } from 'react-router-dom'
 import { useStateContext } from '../lib/ContextApi'
+import ProductImage from './ProductImage'
 import formatCurrency from '../utils/formatCurrency'
 
 export default function BagItem({ id, data }) {
@@ -10,7 +11,7 @@ export default function BagItem({ id, data }) {
   const qty = getItemQuantity(id)
   return (
     <div className='bag-item'>
-      <Link to={`/products/${id}`}><img src={item.images[0]} alt={item.title} /></Link>
+      <Link to={`/products/${id}`}><ProductImage src={item.images[0]} fallback={item.fallbacks[0]} alt={item.title} /></Link>
       <div className='bag-item__body'>
         <p className='product-card__title'>{item.title}</p>
         <p className='muted small'>{formatCurrency(item.price)} each</p>

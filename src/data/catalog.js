@@ -22,12 +22,17 @@ const raw = [
   [12, 'Ceramic Table Lamp', 110, 5, 'Matte ceramic base with a linen shade and warm light.', true],
 ]
 
-const tag = (title, n) => `/images/p-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${n}.svg`
+const slugify = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+// Real photos: put files named <slug>-1.jpg, <slug>-2.jpg, <slug>-3.jpg in public/images/products/
+const photo = (title, n) => `/images/products/${slugify(title)}-${n}.jpg`
+const placeholder = (title, n) => `/images/p-${slugify(title)}-${n}.svg`
 
 export const products = raw.map(([id, title, price, catId, description, featured = false]) => ({
   id, title, price, description, featured,
   category: categories.find((c) => c.id === catId),
-  images: [1, 2, 3].map((n) => tag(title, n)),
+  images: [1, 2, 3].map((n) => photo(title, n)),
+  fallbacks: [1, 2, 3].map((n) => placeholder(title, n)),
+  slug: slugify(title),
 }))
 
 export const getProduct = (id) => products.find((p) => p.id === Number(id)) || null

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import ProductImage from './ProductImage'
 
 export default function HeroProduct({ data }) {
   const lead = data.find((p) => p.featured)
@@ -13,7 +14,7 @@ export default function HeroProduct({ data }) {
           {lead && <Link to={`/products/${lead.id}`} className='btn-line'>View {lead.title}</Link>}
         </div>
       </div>
-      {lead && <Link to={`/products/${lead.id}`} className='hero__img'><img src={lead.images[2]} alt={lead.title} /></Link>}
+      {lead && <Link to={`/products/${lead.id}`} className='hero__img'><ProductImage src={lead.images[0]} fallback={lead.fallbacks[2]} alt={lead.title} /></Link>}
     </section>
   )
 }
