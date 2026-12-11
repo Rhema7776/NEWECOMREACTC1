@@ -1,11 +1,13 @@
 // Local product catalogue: replaces the old external API.
+// Prefix public assets with CRA's PUBLIC_URL so they work on the deployed base path too.
+const publicImage = (filename) => `${process.env.PUBLIC_URL || ''}/images/${filename}`
 export const categories = [
   { id: 1, name: 'Fashion', slug: 'fashion' },
   { id: 2, name: 'Earpiece', slug: 'earpiece' },
   { id: 3, name: 'Watches', slug: 'watches' },
   { id: 4, name: 'Shoes', slug: 'shoes' },
   { id: 5, name: 'Home', slug: 'home' },
-].map((c) => ({ ...c, image: `/images/cat-${c.slug}.svg` }))
+].map((c) => ({ ...c, image: publicImage(`cat-${c.slug}.svg`) }))
 
 const raw = [
   [1, 'Linen Overshirt', 89, 1, 'Relaxed overshirt in breathable washed linen. Layers over a tee or works on its own.', true],
@@ -23,14 +25,19 @@ const raw = [
 ]
 
 const slugify = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-// Real photos: put files named <slug>-1.jpg, <slug>-2.jpg, <slug>-3.jpg in public/images/products/
-const photo = (title, n) => `/images/products/${slugify(title)}-${n}.jpg`
-const placeholder = (title, n) => `/images/p-${slugify(title)}-${n}.svg`
+// Interim photos: Creative Commons Flickr images via LoremFlickr, matched by keyword.
+// `lock` pins the same photo each time. Swap for your own photos before treating the site as final.
+const photoKeywords = {
+  1: 'linen,shirt/all', 2: 'wool,coat/all', 3: 'trousers', 4: 'earbuds', 5: 'headphones', 6: 'earphones',
+  7: 'chronograph', 8: 'wristwatch', 9: 'sneakers', 10: 'chelsea,boots/all', 11: 'mugs', 12: 'table,lamp/all',
+}
+const photo = (id, n) => `https://loremflickr.com/600/750/${photoKeywords[id]}?lock=${id * 10 + n}`
+const placeholder = (title, n) => publicImage(`p-${slugify(title)}-${n}.svg`)
 
 export const products = raw.map(([id, title, price, catId, description, featured = false]) => ({
   id, title, price, description, featured,
   category: categories.find((c) => c.id === catId),
-  images: [1, 2, 3].map((n) => photo(title, n)),
+  images: [1, 2, 3].map((n) => photo(id, n)),
   fallbacks: [1, 2, 3].map((n) => placeholder(title, n)),
   slug: slugify(title),
 }))
