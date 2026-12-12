@@ -1,56 +1,28 @@
-import React from "react";
-import { Image } from "react-bootstrap";
-import { AiOutlineMinus, AiOutlinePlus } from "react-icons/ai";
-import { useStateContext } from "../lib/ContextApi";
-import formatCurrency from "../utils/formatCurrency";
+import { AiOutlineMinus, AiOutlinePlus } from 'react-icons/ai'
+import { Link } from 'react-router-dom'
+import { useStateContext } from '../lib/ContextApi'
+import ProductImage from './ProductImage'
+import formatCurrency from '../utils/formatCurrency'
 
-export default function BagItem({id, data}) {
-  const {
-    removeFromBag,
-    increaseBagQuantity,
-    decreaseBagQuantity,
-    getItemQuantity,
-  } = useStateContext();
-
-  const item = data?.find((product) => product.id === id);
-
-
-  if (item == null) return null;
-  const quantityCount = getItemQuantity(item?.id);
-
+export default function BagItem({ id, data }) {
+  const { removeFromBag, increaseBagQuantity, decreaseBagQuantity, getItemQuantity } = useStateContext()
+  const item = data?.find((p) => p.id === id)
+  if (!item) return null
+  const qty = getItemQuantity(id)
   return (
-    <div className="mt-2">
-      <h6 className="text-start text-sm font-bold">{item.title}</h6>
-      <div className="d-md-flex gap-4 mt-5">
-        <div className="mb-4 md-mb-0" style={{ height: "270px" }}>
-          <Image
-            src={item.images[0]}
-            alt={item.title}
-            className="w-100 h-100"
-          />
+    <div className='bag-item'>
+      <Link to={`/products/${id}`}><ProductImage src={item.images[0]} fallback={item.fallbacks[0]} alt={item.title} /></Link>
+      <div className='bag-item__body'>
+        <p className='product-card__title'>{item.title}</p>
+        <p className='muted small'>{formatCurrency(item.price)} each</p>
+        <div className='qty'>
+          <button aria-label='Decrease quantity' onClick={() => decreaseBagQuantity(id)}><AiOutlineMinus /></button>
+          <span>{qty}</span>
+          <button aria-label='Increase quantity' onClick={() => increaseBagQuantity(id)}><AiOutlinePlus /></button>
         </div>
-        <div className="d-flex flex-md-column justify-content-between">
-          <div className="d-flex gap-3 align-items-center">
-            <AiOutlineMinus 
-                onClick={() => decreaseBagQuantity(item.id)}
-                style={{ cursor: 'pointer'}} 
-                />
-            <span>{quantityCount}</span>
-            <AiOutlinePlus 
-                onClick={() => increaseBagQuantity(item.id)} 
-                style={{ cursor: 'pointer'}} 
-                />
-          </div>
-          <p className="text-sm text-center">{formatCurrency(item.price)}</p>
-          <p
-            className="text-sm text-center"
-            onClick={() => removeFromBag(item.id)}
-            style={{ cursor: 'pointer'}} 
-          >
-            DELETE
-          </p>
-        </div>
+        <button className='link-btn' onClick={() => removeFromBag(id)}>Remove</button>
       </div>
+      <p className='product-card__price'>{formatCurrency(item.price * qty)}</p>
     </div>
-  );
+  )
 }

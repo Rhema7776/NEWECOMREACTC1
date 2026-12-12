@@ -1,0 +1,10 @@
+IMAGE PATH FIX
+
+Updated src/data/catalog.js to build image paths using process.env.PUBLIC_URL.
+This supports Create React App deployments where assets are served from the configured public base path.
+
+Important: this archive has ecom/ as the project folder. In Vercel, set Root Directory to ecom (the folder containing package.json).
+The existing SVGs are stylised placeholder illustrations, not photographic product images. This fix addresses path resolution; it does not replace those illustrations with product photos.
+
+Local check: from the ecom folder run npm install, then npm start. Open http://localhost:3000/images/p-linen-overshirt-1.svg directly.
+If that URL opens, the asset is being served.

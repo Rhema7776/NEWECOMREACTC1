@@ -1,87 +1,23 @@
-import React, { useEffect, useState } from "react";
-import { Container } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
-import { AiOutlineClose} from 'react-icons/ai'
-import Masonry, {ResponsiveMasonry} from 'react-responsive-masonry'
-import useFetch from '../hooks/useFetch'
-import Spinner from '../utils/Spinner'
-import ProductContainer from '../components/ProductContainer'
+import { Container } from 'react-bootstrap'
+import { useSearchParams } from 'react-router-dom'
+import { AiOutlineClose } from 'react-icons/ai'
+import ProductGrid from '../components/ProductGrid'
+import { searchProducts } from '../data/catalog'
 
 export default function Search() {
-  const [query, setQuery] = useState("");
-  const { error, data, loading } = useFetch(
-    "https://ecommtest.onrender.com/products"
-  );
-  const navigate = useNavigate()
-  
-  useEffect (() => {
-    const getSearch = setTimeout(() => {
-      if (query && query.length > 0) {
-        setQuery(query)
-      }
-    }, 3000)
-    return () => clearTimeout(getSearch)
-  }, [query])
-  
-  useEffect(() => {
-    const params = new URLSearchParams()
-    if (query) {
-      params.append('name', query)
-    } else {
-      params.delete('name')
-    }
-    navigate({ search: params.toString() })
-  }, [query, navigate])
-  
-  const filterData = data.filter((res) => {
-    const filter = res.title === query || res.category?.name === query
-    if (query !== '') {
-      return (
-        res.title.toLowerCase().includes(query) ||
-        res.category?.name.toLowerCase().includes(query) || filter
-      )
-    }
-  })
+  const [params, setParams] = useSearchParams()
+  const query = params.get('name') || ''
+  const setQuery = (v) => setParams(v ? { name: v } : {}, { replace: true })
+  const results = searchProducts(query)
   return (
-    <Container style={{ marginTop: "7rem" }}>
-      <div className="position-relative pb-2 mb-4 border-bottom border-dark">
-        <input className="small w-100 no-outline border-0"
-        id= 'search'
-        type="text"
-        placeholder="Search products" 
-        value={query}
-        onChange={(e)=> setQuery(e.target.value)}
-        />
-        {query.length > 0 && (
-          <AiOutlineClose 
-          className="position-absolute end-0"
-          style={{ cursor: 'pointer' }}
-          onClick = {() => setQuery('')}
-          />
-        )}
+    <Container className='page'>
+      <div className='search-box'>
+        <input id='search' type='search' autoFocus placeholder='Search products or categories' value={query} onChange={(e) => setQuery(e.target.value)} aria-label='Search products' />
+        {query && <button className='icon-btn' aria-label='Clear search' onClick={() => setQuery('')}><AiOutlineClose /></button>}
       </div>
-      {loading && <Spinner />}
-      {error ||
-       (filterData && (
-        <div className="mt-5">
-          {error && <p>{error.message}</p>}
-          <div className="d-flex align-items-center">
-            <p>{filterData.length} results</p>
-          </div>
-          {filterData && (
-            <ResponsiveMasonry
-             columnsCountBreakPoints={{350: 1, 750: 2, 900: 3, 1200: 4}}
-            >
-             <Masonry gutter='30px'>
-                 {filterData.map((product)=> (
-                     <ProductContainer key={product.id} {...product}/>
-                 ))}
-             </Masonry>
-            </ResponsiveMasonry>
-          )}
-        </div>
-       ))}
+      {query
+        ? (<><p className='muted'>{results.length} {results.length === 1 ? 'result' : 'results'} for “{query}”</p><ProductGrid products={results} empty='Try another word, like “watch” or “shoes”.' /></>)
+        : <p className='empty-state'>Start typing to find products.</p>}
     </Container>
-
-  );
+  )
 }

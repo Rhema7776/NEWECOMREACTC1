@@ -12,6 +12,8 @@ import Search from './pages/Search';
 import Cart from './pages/Cart';
 import { StateContext } from './lib/ContextApi';
 import { Toaster } from 'react-hot-toast';
+import Checkout from './pages/Checkout';
+
 
 function App() {
   return (
@@ -29,6 +31,7 @@ function App() {
           </Route>
           <Route path='search' element={<Search/>}/>
           <Route path='cart' element={<Cart />}/>
+          <Route path='checkout' element={<Checkout />} />
         </Routes>
         <Footer/>
       </StateContext>

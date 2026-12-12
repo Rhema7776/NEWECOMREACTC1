@@ -18,10 +18,10 @@ export default function Navhead() {
         }
     }, [isOpen])
   return (
-    <div className='position-fixed top-0 w-100' style={{ zIndex: '10' }}>
+    <div className='navbar-top'>
         <Container className='d-flex align-items-center justify-content-between p-2' >
             <div className='d-flex align-items-center gap-3 gap-md-5' style={{zIndex: '10'}}>
-                <Hamburger toggled={isOpen} toggle={setOpen} size={20}/>
+                <Hamburger toggled={isOpen} toggle={setOpen} size={20} label='Menu'/>
                 <NavLink className='fs-1 text-black align-self-center' to='/'>
                     ESTore
                 </NavLink>
@@ -31,11 +31,10 @@ export default function Navhead() {
                     Search
                 </NavLink>
                 <div className='d-flex gap-3'>
-                    <NavLink className='text-secondary'>LOG IN</NavLink>
-                    <NavLink to='/cart'>
+                    <NavLink to='/cart' aria-label={`Bag, ${bagQuantity} items`}>
                         <div className='position-relative'>
                          <CgShoppingCart size='1.5rem' className='text-secondary'/>
-                         <p className='position-absolute top-0 start-100 translate-middle'>
+                         <p className='bag-count'>
                             {bagQuantity > 0 ? bagQuantity: 0}
                          </p>
                         </div>
@@ -44,7 +43,7 @@ export default function Navhead() {
                 </div>
             </div>
         </Container>
-        {isOpen && <Navlocker/>}
+        {isOpen && <Navlocker isOpen={isOpen} setOpen={setOpen}/>}
     </div>
   )
 }
